@@ -11,22 +11,23 @@ public class SmashScoreboard {
     private final Scoreboard scoreboard = bsm.getMainScoreboard();
     private final Player player;
 
-    private Objective objective;
+    private Objective objective = scoreboard.getObjective("SmashBoard-Objective");
     private Team team;
 
     public SmashScoreboard(Player player) {
         this.player = player;
-        this.objective = scoreboard.getObjective("SmashBoard");
         if (this.objective == null) {
-            objective = this.scoreboard.registerNewObjective("SmashBoard", Criteria.DUMMY,
-                    Strings.SCOREBOARD_TITLE, RenderType.INTEGER);
+            objective = this.scoreboard.registerNewObjective(
+                    "SmashBoard-Objective",
+                    Criteria.DUMMY,
+                    Strings.SCOREBOARD_TITLE,
+                    RenderType.INTEGER);
         }
         this.team = scoreboard.getTeam("SmashBoard-Team");
         if (this.team == null) {
             this.scoreboard.registerNewTeam("SmashBoard-Team");
         }
         objective.setDisplaySlot(DisplaySlot.SIDEBAR);
-        objective.setAutoUpdateDisplay(true);
         player.setScoreboard(this.scoreboard);
     }
 

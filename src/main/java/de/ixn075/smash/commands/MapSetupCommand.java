@@ -3,9 +3,9 @@ package de.ixn075.smash.commands;
 import de.ixn075.smash.SmashPlugin;
 import de.ixn075.smash.api.gamestate.GameState;
 import de.ixn075.smash.api.map.Map;
-import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.api.map.MapSetup;
 import de.ixn075.smash.config.MiniMsg;
+import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.strings.Strings;
 import net.kyori.adventure.text.format.NamedTextColor;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -45,15 +45,19 @@ public class MapSetupCommand extends Command {
      */
     @Override
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, String @NotNull [] args) {
+        setPermission("smash.mapsetup");
         if (!(sender instanceof Player player)) {
             sender.sendMessage(Strings.ONLY_PLAYERS);
             return false;
         }
-        if (!(player.hasPermission("smash.mapsetup"))) {
+        if (!testPermission(sender)) {
+            return false;
+        }
+        if (!(testPermission(player))) {
             player.sendMessage(Strings.PERMISSION_REQUIRED);
             return false;
         }
-        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.LOBBY) {
+        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.LOBBY_PHASE) {
             player.sendMessage(Strings.SETUP_MAP_NOT_AVAILABLE);
             return false;
         }
@@ -69,7 +73,7 @@ public class MapSetupCommand extends Command {
                     return false;
                 }
                 case "cancel" -> {
-                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player);
+                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player.getUniqueId());
                     if (mapSetup == null) {
                         player.sendMessage(Strings.NO_SETUP_STARTED);
                         return false;
@@ -108,6 +112,7 @@ public class MapSetupCommand extends Command {
                             player.sendActionBar(Strings.PREFIX.append(
                                     MiniMsg.plainString("Writing '" + map.getName() + "' finished.", GREEN))
                             );
+                            testPermission(player);
                             return true;
                         } else {
                             player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Map '" + map.getName() + "' not written because of an error.", RED)));
@@ -128,7 +133,7 @@ public class MapSetupCommand extends Command {
         } else if (args.length == 2) {
             if (args[0].equalsIgnoreCase("set")) {
                 // mapsetup set[0] [1 (map name)] [2 (amount of spawn locations)]
-                final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player);
+                final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player.getUniqueId());
                 if (mapSetup == null) {
                     player.sendMessage(Strings.NO_SETUP_STARTED);
                     return false;
@@ -153,7 +158,7 @@ public class MapSetupCommand extends Command {
                     return false;
                 }
 
-                if (SmashPlugin.getPlugin().getSetups().get(player) != null) {
+                if (SmashPlugin.getPlugin().getSetups().get(player.getUniqueId()) != null) {
                     player.sendMessage(Strings.SETUP_ALREADY_RUNNING.replaceText(
                             builder -> builder.matchLiteral("$name").replacement(mapName)));
                     return false;

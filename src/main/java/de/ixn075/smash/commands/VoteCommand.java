@@ -2,8 +2,8 @@ package de.ixn075.smash.commands;
 
 import de.ixn075.smash.SmashPlugin;
 import de.ixn075.smash.api.map.Map;
-import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.config.MiniMsg;
+import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.strings.Strings;
 import de.ixn075.smash.voting.Vote;
 import de.ixn075.smash.voting.VoteManager;

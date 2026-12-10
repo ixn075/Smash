@@ -7,8 +7,8 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.function.Consumer;
 
@@ -32,7 +32,7 @@ public class Item {
      * @param displayName The display name of the item.
      */
     public Item(Material material, int amount, Component displayName) {
-        this(material, amount, displayName, null);
+        this(material, amount, displayName, List.of());
     }
 
     /**
@@ -43,13 +43,15 @@ public class Item {
      * @param displayName The display name of the item.
      * @param lore        The lore of them item.
      */
-    public Item(Material material, int amount, Component displayName, List<Component> lore) {
+    public Item(Material material, int amount, Component displayName, List<Component> lore) throws RuntimeException {
         if (material == null) throw new NullPointerException("Material can not be null.");
+        if (displayName == null) throw new NullPointerException("Display name can not be null.");
+        if (lore == null) throw new NullPointerException("Item lore can not be null.");
         else {
             this.itemStack = new ItemStack(material, amount);
             this.itemMeta = itemStack.getItemMeta();
-            if (displayName != null) this.itemMeta.displayName(displayName);
-            if (lore != null) this.itemMeta.lore(lore);
+            this.itemMeta.displayName(displayName);
+            this.itemMeta.lore(lore);
         }
     }
 
@@ -74,6 +76,16 @@ public class Item {
     }
 
     /**
+     * Gets the lore of the item.
+     *
+     * @return The list of Component displayed.
+     * @see Component
+     */
+    public List<Component> lore() {
+        return itemMeta.lore();
+    }
+
+    /**
      * Sets the displayed lore of the item.
      *
      * @param lore The lore of the item.
@@ -81,6 +93,17 @@ public class Item {
      */
     public Item lore(List<Component> lore) {
         itemMeta.lore(lore);
+        return this;
+    }
+
+    /**
+     * Sets the displayed lore of the item.
+     *
+     * @param lore The lore's of the item.
+     * @return The Item instance.
+     */
+    public Item lore(Component... lore) {
+        itemMeta.lore(Arrays.stream(lore).toList());
         return this;
     }
 
@@ -112,8 +135,8 @@ public class Item {
      * @param enchantment The enchantment of the item.
      * @return The Item instance.
      */
-    public Item enchant(Enchantment enchantment, int level) {
-        itemMeta.addEnchant(enchantment, level, true);
+    public Item enchant(Enchantment enchantment, int level, boolean ignoreLevelRestriction) {
+        itemMeta.addEnchant(enchantment, level, ignoreLevelRestriction);
         return this;
     }
 
@@ -128,23 +151,18 @@ public class Item {
         return this;
     }
 
-    /**
-     * Builds the item and returns it with a {@link Consumer<ItemStack>}.
-     */
-    public void build(@NotNull Consumer<ItemStack> item) {
-        item.accept(build());
+    public ItemStack build() {
+        itemStack.setItemMeta(itemMeta);
+        return itemStack;
     }
 
     /**
-     * Builds the item and returns it as a {@link ItemStack}.
-     *
-     * @return The final ItemStack result.
+     * Builds the item and returns it with the {@link Consumer<ItemStack>}.
      */
-    public @Nullable ItemStack build() {
+    public void build(@NotNull Consumer<ItemStack> item) {
         if (itemStack != null && itemMeta != null) {
             itemStack.setItemMeta(itemMeta);
-            return itemStack;
         }
-        return null;
+        item.accept(itemStack);
     }
 }

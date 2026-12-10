@@ -25,7 +25,7 @@ public class GameStateChangeListener implements Listener {
     @EventHandler
     void on(@NotNull GameStateChangeEvent e) {
         switch (e.getGameState()) {
-            case INGAME -> {
+            case INGAME_PHASE -> {
                 SmashPlugin.getPlugin().getGameTimer().start();
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     player.setAllowFlight(false);
@@ -45,7 +45,7 @@ public class GameStateChangeListener implements Listener {
                     // TODO: Teleport players to random locations of voted map
                 }
             }
-            case END -> {
+            case END_PHASE -> {
                 SmashPlugin.getPlugin().getGameTimer().stop();
                 for (Player player : Bukkit.getOnlinePlayers()) {
                     player.setGameMode(GameMode.SURVIVAL);

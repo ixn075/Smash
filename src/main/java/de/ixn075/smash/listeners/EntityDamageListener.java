@@ -12,11 +12,11 @@ public class EntityDamageListener implements Listener {
 
     @EventHandler
     void on(@NotNull EntityDamageEvent e) {
-        if (!e.getEntityType().equals(EntityType.ITEM)) {
-            e.setCancelled(true);
-            return;
-        }
-        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.INGAME) {
+//        if (!e.getEntityType().equals(EntityType.ITEM)) {
+//            e.setCancelled(true);
+//            return;
+//        }
+        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.INGAME_PHASE) {
             e.setCancelled(true);
             return;
         }

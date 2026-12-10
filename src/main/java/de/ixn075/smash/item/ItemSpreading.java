@@ -20,7 +20,7 @@ public class ItemSpreading {
         this.random = new SecureRandom();
 
         task = Bukkit.getScheduler().runTaskTimer(SmashPlugin.getPlugin(), () -> {
-            if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.INGAME) {
+            if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.INGAME_PHASE) {
                 return;
             }
             // Calculate random position within the radius

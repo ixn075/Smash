@@ -7,19 +7,21 @@ import org.bukkit.configuration.file.FileConfiguration;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
+import java.util.UUID;
 
 /**
  * This class
  */
 public class Map {
 
+    public long id;
     public String name;
-    public int id;
     public List<Location> locations;
 
-    public Map(String name, int id) {
+    public Map(String name) {
+        this.id = UUID.randomUUID().getMostSignificantBits();
         this.name = name;
-        this.id = id;
         this.locations = new ArrayList<>();
     }
 
@@ -36,6 +38,7 @@ public class Map {
             return false;
         }
         FileConfiguration config = SmashPlugin.getPlugin().getFileConfiguration();
+        config.set("maps." + name + ".id", id);
         config.set("maps." + name + ".locations", locations);
         config.save(SmashPlugin.getPlugin().getConfigFile());
         return true;
@@ -49,11 +52,11 @@ public class Map {
         this.name = name;
     }
 
-    public int getId() {
+    public long getId() {
         return id;
     }
 
-    public void setId(int id) {
+    public void setId(long id) {
         this.id = id;
     }
 

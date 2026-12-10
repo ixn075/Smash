@@ -1,16 +1,16 @@
 package de.ixn075.smash;
 
-import de.ixn075.smash.gamestate.GameStateManager;
-import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.api.map.MapSetup;
 import de.ixn075.smash.character.CharacterManager;
 import de.ixn075.smash.character.CharacterPlayerManager;
 import de.ixn075.smash.commands.MapSetupCommand;
 import de.ixn075.smash.commands.StartCommand;
 import de.ixn075.smash.commands.VoteCommand;
+import de.ixn075.smash.gamestate.GameStateManager;
 import de.ixn075.smash.listeners.*;
 import de.ixn075.smash.listeners.custom.CharacterChangeListener;
 import de.ixn075.smash.listeners.custom.GameStateChangeListener;
+import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.timer.GameTimer;
 import de.ixn075.smash.voting.VoteManager;
 import org.apache.commons.lang3.math.NumberUtils;
@@ -25,7 +25,6 @@ import org.bukkit.plugin.java.JavaPlugin;
 import java.io.File;
 import java.io.IOException;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicInteger;
 
 public class SmashPlugin extends JavaPlugin {
 
@@ -173,35 +172,37 @@ public class SmashPlugin extends JavaPlugin {
 
         listOfStrings.put("maps", List.of());
 
-        AtomicInteger added = new AtomicInteger(0);
         listOfStrings.forEach((key, value) -> {
             if (!this.getFileConfiguration().contains(key)) {
                 this.getFileConfiguration().set(key, value);
-                added.addAndGet(1);
             }
         });
-
-        if (added.get() != 0)
-            getLogger().info("Saved " + added.get() + " default values into configuration.");
 
         this.fileConfiguration.save(configFile);
     }
 
     @Override
     public void onDisable() {
+        this.getLogger().info("Initializing clean shutdown...");
         // Plugin disable
-        if (this.setups != null) {
-            int count = setups.size();
-            if (count > 0) {
-                this.getLogger().info("Stopping all " + count + " running game setups.");
-                this.setups.clear();
-            }
+        if (this.setups == null) {
+            return;
+        }
+        if (this.setups.isEmpty()) {
+            return;
         }
 
-        if (this.listeners != null) {
-            this.getLogger().info("Cleanup all remaining listeners.");
-            this.listeners.clear();
+        int count = setups.size();
+        this.getLogger().info("Stopping all " + count + " running game setups.");
+        this.setups.clear();
+
+        if (this.listeners == null) {
+            return;
         }
+        this.getLogger().info("Cleanup all remaining listeners.");
+        this.listeners.clear();
+
+        this.getLogger().info("Shutdown complete!");
     }
 
     public GameStateManager getGameStateManager() {

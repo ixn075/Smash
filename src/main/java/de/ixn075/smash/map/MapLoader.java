@@ -57,7 +57,7 @@ public abstract class MapLoader {
             throw new RuntimeException("Locations for map '" + mapName + "' are empty");
         }
 
-        return new Map(mapName, 0);
+        return new Map(mapName);
     }
 
     /**
@@ -70,7 +70,7 @@ public abstract class MapLoader {
         return cachedMaps;
     }
 
-    public static void clearCachedMaps() {
+    public static void clear() {
         for (Map map : cachedMaps) {
             cachedMaps.remove(map);
         }

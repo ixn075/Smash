@@ -2,8 +2,8 @@ package de.ixn075.smash.listeners;
 
 import de.ixn075.smash.SmashPlugin;
 import de.ixn075.smash.api.gamestate.GameState;
-import de.ixn075.smash.api.util.PlayerUtil;
 import de.ixn075.smash.api.item.Item;
+import de.ixn075.smash.api.util.PlayerUtil;
 import de.ixn075.smash.config.MiniMsg;
 import de.ixn075.smash.countdown.LobbyCountdown;
 import de.ixn075.smash.scoreboard.SmashScoreboard;
@@ -39,7 +39,7 @@ public class PlayerJoinListener implements Listener {
         player.setLevel(0);
 
         GameState currentGameState = SmashPlugin.getPlugin().getGameStateManager().getCurrentState();
-        if (currentGameState != GameState.LOBBY) {
+        if (currentGameState != GameState.LOBBY_PHASE) {
             return;
         }
 
@@ -93,7 +93,7 @@ public class PlayerJoinListener implements Listener {
             PlayerUtil.broadcast(Strings.PREFIX.append(MiniMsg.string("strings.players-missing")));
         }
 
-        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() == GameState.INGAME) {
+        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() == GameState.INGAME_PHASE) {
             player.setGameMode(GameMode.SPECTATOR);
             if (!player.getInventory().isEmpty()) player.getInventory().clear();
             player.sendActionBar(MiniMsg.plainString("You are now in spectator mode.", YELLOW));

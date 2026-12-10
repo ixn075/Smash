@@ -1,6 +1,6 @@
-package de.ixn075.smash.character;
+package de.ixn075.smash.api.ability;
 
-public enum Ability {
+public enum Abilities {
 
     STAMP_ATTACK("Stamp Attack"),
     BOW_ATTACK("Bow Attack"),
@@ -11,7 +11,7 @@ public enum Ability {
 
     private final String name;
 
-    Ability(String name) {
+    Abilities(String name) {
         this.name = name;
     }
 

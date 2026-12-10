@@ -19,9 +19,9 @@ public class AsyncPlayerPreLoginListener implements Listener {
         int max = Bukkit.getMaxPlayers();
         if (online >= max) {
             switch (SmashPlugin.getPlugin().getGameStateManager().getCurrentState()) {
-                case LOBBY ->
+                case LOBBY_PHASE ->
                         e.disallow(AsyncPlayerPreLoginEvent.Result.KICK_FULL, MiniMsg.plainString("The server is full!", RED));
-                case INGAME -> {
+                case INGAME_PHASE -> {
 
                     // Allowing connection to server to spectate the other online players while they're playing.
                     // This also allows the connection to the server, even if the server has reacted it's max online players;

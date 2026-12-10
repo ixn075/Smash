@@ -39,7 +39,7 @@ public class PlayerQuitListener implements Listener {
         }
 
         switch (SmashPlugin.getPlugin().getGameStateManager().getCurrentState()) {
-            case LOBBY -> {
+            case LOBBY_PHASE -> {
                 PlayerUtil.broadcast(MiniMsg.string("strings.quit")
                         .replaceText(builder -> builder.matchLiteral("$name")
                                 .replacement(player.getName())));
@@ -48,13 +48,13 @@ public class PlayerQuitListener implements Listener {
                     Bukkit.broadcast(Strings.PREFIX.append(MiniMsg.plainString("The countdown was stopped, no players online to proceed.", RED)));
                 }
 
-                MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player);
+                MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player.getUniqueId());
                 if (mapSetup == null) {
                     return;
                 }
                 mapSetup.abort();
             }
-            case INGAME -> {
+            case INGAME_PHASE -> {
                 if (online < minPlayers) {
                     Bukkit.broadcast(Strings.PREFIX.append(MiniMsg.plainString("The server will be turned off, not enough players online to proceed the game.", RED)));
                 }

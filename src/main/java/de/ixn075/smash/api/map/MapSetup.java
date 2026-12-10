@@ -15,19 +15,19 @@ import java.util.UUID;
  */
 public class MapSetup {
 
-    private final UUID playerUuid;
+    private final UUID player;
     private final String mapName;
     private final List<Location> locations;
 
-    public MapSetup(UUID playerUuid, String mapName) {
-        this.playerUuid = playerUuid;
+    public MapSetup(UUID player, String mapName) {
+        this.player = player;
         this.mapName = mapName;
         this.locations = new ArrayList<>();
-        SmashPlugin.getPlugin().getSetups().put(playerUuid, this);
+        SmashPlugin.getPlugin().getSetups().put(this.player, this);
     }
 
     public void abort() {
-        SmashPlugin.getPlugin().getSetups().remove(playerUuid);
+        SmashPlugin.getPlugin().getSetups().remove(player);
     }
 
     public Map finish() {
@@ -35,11 +35,11 @@ public class MapSetup {
             return null;
         }
         abort();
-        return new Map(mapName, 0);
+        return new Map(mapName);
     }
 
-    public UUID getPlayerUuid() {
-        return playerUuid;
+    public UUID getPlayer() {
+        return player;
     }
 
     public String getMapName() {

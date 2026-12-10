@@ -13,7 +13,7 @@ public class PlayerItemHeldListener implements Listener {
     @EventHandler
     void on(@NotNull PlayerItemHeldEvent e) {
         Player player = e.getPlayer();
-        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.INGAME) {
+        if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.INGAME_PHASE) {
             e.setCancelled(false);
             return;
         }

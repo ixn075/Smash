@@ -18,11 +18,11 @@ import java.util.UUID;
 
 public class UUIDUtil {
 
-    public static final Map<String, UUID> cached = new HashMap<>();
+    public static final Map<String, UUID> cachedUuids = new HashMap<>();
 
     public static @Nullable UUID fetch(String playerName) {
-        if (cached.containsKey(playerName)) {
-            return cached.get(playerName);
+        if (cachedUuids.containsKey(playerName)) {
+            return cachedUuids.get(playerName);
         }
         try {
             URL url = new URI("https://api.mojang.com/users/profiles/minecraft/" + playerName).toURL();
@@ -31,14 +31,15 @@ public class UUIDUtil {
             connection.setDoInput(false);
             connection.setDoOutput(true);
             connection.setDefaultUseCaches(false);
+            connection.setUseCaches(false);
             connection.connect();
             UUID uuid;
             try (InputStreamReader inputStreamReader = new InputStreamReader(connection.getInputStream())) {
                 JsonElement element = JsonParser.parseReader(inputStreamReader);
                 JsonObject object = element.getAsJsonObject();
                 uuid = UUID.fromString(object.get("id").getAsString());
-                SmashPlugin.getPlugin().getLogger().info("Caching uuid for player " + playerName + " (" + uuid + ")");
-                cached.put(playerName, uuid);
+                cachedUuids.put(playerName, uuid);
+                SmashPlugin.getPlugin().getLogger().info("Cached uuid for player '" + playerName + "'.");
             }
             return uuid;
         } catch (IOException | URISyntaxException exception) {

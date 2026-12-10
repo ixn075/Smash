@@ -17,7 +17,7 @@ public abstract class MiniMsg {
     public static @NonNull Component string(String path) {
         String string = CONFIG.getString(path);
         assert string != null;
-        return Component.text(string);
+        return plainString(string);
     }
 
     public static int integer(String path) {
@@ -29,7 +29,7 @@ public abstract class MiniMsg {
     }
 
     public static <R extends String> @NonNull Component plainString(R message, NamedTextColor color) {
-        return MINI_MESSAGE.deserialize(message).color(color);
+        return plainString(message).color(color);
     }
 
     public static List<?> list(String path) {

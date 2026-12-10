@@ -1,8 +1,8 @@
 package de.ixn075.smash.listeners;
 
 import de.ixn075.smash.SmashPlugin;
-import de.ixn075.smash.api.item.Skull;
 import de.ixn075.smash.api.inventory.SmashInventory;
+import de.ixn075.smash.api.item.Skull;
 import de.ixn075.smash.character.Character;
 import de.ixn075.smash.character.CharacterManager;
 import de.ixn075.smash.config.MiniMsg;
@@ -14,6 +14,7 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -38,11 +39,16 @@ public class PlayerInteractListener implements Listener {
                 for (Character character : cm.getCharacters()) {
                     items.add(new Skull(1, character.getName()).build());
                 }
-                new SmashInventory(Strings.CHARACTER_SELECTION).edit(editor -> {
-                    for (int i = 0; i < items.size(); i++) {
-                        editor.set(i, items.get(i));
-                    }
-                }).then(player::openInventory);
+//                new SmashInventory(Strings.CHARACTER_SELECTION, player).edit(editor -> {
+//                    for (int i = 0; i < items.size(); i++) {
+//                        editor.set(i, items.get(i));
+//                    }
+//                }).then(player::openInventory);
+                SmashInventory chestInv = new SmashInventory(Strings.CHARACTER_SELECTION, player, 1);
+                for (ItemStack item : items) {
+                    chestInv.add(item);
+                }
+                chestInv.open();
                 e.setCancelled(true);
             }
             case MAP -> {
@@ -52,8 +58,8 @@ public class PlayerInteractListener implements Listener {
                     return;
                 }
                 if (readMaps.isEmpty()) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("There are not maps configured.", NamedTextColor.RED)));
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Create maps with /setup start.", NamedTextColor.YELLOW)));
+                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("There are no maps configured.", NamedTextColor.RED)));
+                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Create maps with /mapsetup start.", NamedTextColor.YELLOW)));
                     e.setCancelled(true);
                     return;
                 }
