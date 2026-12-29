@@ -24,12 +24,12 @@ public abstract class MiniMsg {
         return CONFIG.getInt(path);
     }
 
-    public static <R extends String> @NonNull Component plainString(R message) {
-        return MINI_MESSAGE.deserialize(message);
+    public static <R extends String> @NonNull Component plainString(R string) {
+        return MINI_MESSAGE.deserialize(string);
     }
 
-    public static <R extends String> @NonNull Component plainString(R message, NamedTextColor color) {
-        return plainString(message).color(color);
+    public static <R extends String> @NonNull Component plainString(R string, NamedTextColor color) {
+        return plainString(string).color(color);
     }
 
     public static List<?> list(String path) {

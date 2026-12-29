@@ -52,7 +52,7 @@ public class PlayerQuitListener implements Listener {
                 if (mapSetup == null) {
                     return;
                 }
-                mapSetup.abort();
+                mapSetup.remove();
             }
             case INGAME_PHASE -> {
                 if (online < minPlayers) {

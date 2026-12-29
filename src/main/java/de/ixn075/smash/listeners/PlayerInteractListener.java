@@ -3,7 +3,7 @@ package de.ixn075.smash.listeners;
 import de.ixn075.smash.SmashPlugin;
 import de.ixn075.smash.api.inventory.SmashInventory;
 import de.ixn075.smash.api.item.Skull;
-import de.ixn075.smash.character.Character;
+import de.ixn075.smash.character.SmashCharacter;
 import de.ixn075.smash.character.CharacterManager;
 import de.ixn075.smash.config.MiniMsg;
 import de.ixn075.smash.strings.Strings;
@@ -14,7 +14,6 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.block.Action;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
@@ -36,37 +35,34 @@ public class PlayerInteractListener implements Listener {
         switch (e.getMaterial()) {
             case CHEST -> {
                 List<ItemStack> items = new ArrayList<>();
-                for (Character character : cm.getCharacters()) {
-                    items.add(new Skull(1, character.getName()).build());
+                for (SmashCharacter smashCharacter : cm.getCharacters()) {
+                    items.add(new Skull(1, smashCharacter.getName()).build());
                 }
-//                new SmashInventory(Strings.CHARACTER_SELECTION, player).edit(editor -> {
-//                    for (int i = 0; i < items.size(); i++) {
-//                        editor.set(i, items.get(i));
-//                    }
-//                }).then(player::openInventory);
-                SmashInventory chestInv = new SmashInventory(Strings.CHARACTER_SELECTION, player, 1);
+                SmashInventory characterInv = new SmashInventory(Strings.CHARACTER_SELECTION, player, 1);
                 for (ItemStack item : items) {
-                    chestInv.add(item);
+                    characterInv.add(item);
                 }
-                chestInv.open();
+                characterInv.open();
                 e.setCancelled(true);
             }
             case MAP -> {
                 List<?> readMaps = config.getList("maps");
                 if (readMaps == null) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("No maps found in configuration file.", NamedTextColor.RED)));
+                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("No maps entry found in configuration file.", NamedTextColor.RED)));
                     return;
                 }
                 if (readMaps.isEmpty()) {
                     player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("There are no maps configured.", NamedTextColor.RED)));
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Create maps with /mapsetup start.", NamedTextColor.YELLOW)));
+                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Create maps with /mapsetup begin.", NamedTextColor.YELLOW)));
                     e.setCancelled(true);
                     return;
                 }
 
-                for (Object map : readMaps) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Map: " + map.toString(), NamedTextColor.YELLOW)));
-                }
+//                int i = 0;
+//                for (Object map : readMaps) {
+//                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Map #" + i + ": " + map.toString(), NamedTextColor.YELLOW)));
+//                    i++;
+//                }
 
 //                new GameInventory(Strings.MAPS_SELECTION).edit(editor -> {
 //                    for (Object map : readMaps) {

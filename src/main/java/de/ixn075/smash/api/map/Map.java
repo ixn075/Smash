@@ -7,7 +7,6 @@ import org.bukkit.configuration.file.FileConfiguration;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 import java.util.UUID;
 
 /**
@@ -33,15 +32,14 @@ public class Map {
      * @return Whether the file was saved successfully (true) or else (false)
      * @throws IOException Throws exception when error occurs while saving the file.
      */
-    public boolean write() throws IOException {
+    public void save() throws IOException {
         if (locations == null || locations.size() < 2) {
-            return false;
+            return;
         }
         FileConfiguration config = SmashPlugin.getPlugin().getFileConfiguration();
         config.set("maps." + name + ".id", id);
         config.set("maps." + name + ".locations", locations);
         config.save(SmashPlugin.getPlugin().getConfigFile());
-        return true;
     }
 
     public String getName() {

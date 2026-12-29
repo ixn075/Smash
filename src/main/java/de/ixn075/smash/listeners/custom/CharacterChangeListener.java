@@ -1,6 +1,6 @@
 package de.ixn075.smash.listeners.custom;
 
-import de.ixn075.smash.character.Character;
+import de.ixn075.smash.character.SmashCharacter;
 import de.ixn075.smash.config.MiniMsg;
 import de.ixn075.smash.events.CharacterChangeEvent;
 import net.kyori.adventure.text.format.NamedTextColor;
@@ -19,8 +19,8 @@ public class CharacterChangeListener implements Listener {
         }
 
         Player p = e.getPlayer();
-        Character before = e.getCharacterBefore();
-        Character after = e.getCharacterAfter();
+        SmashCharacter before = e.getCharacterBefore();
+        SmashCharacter after = e.getCharacterAfter();
 
         if (before == null) {
             p.sendActionBar(MiniMsg.plainString("Your character has been set to $name.", NamedTextColor.GREEN).

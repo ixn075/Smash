@@ -5,20 +5,24 @@ import net.kyori.adventure.text.Component;
 
 import java.util.List;
 
-public class Character {
+public class SmashCharacter {
 
-    private final int id;
+    private int id;
     private Component name;
     private List<Abilities> abilities;
 
-    Character(int id, Component name, List<Abilities> abilities) {
+    SmashCharacter(int id, Component name, Abilities... abilities) {
         this.id = id;
         this.name = name;
-        this.abilities = abilities;
+        this.abilities = List.of(abilities);
     }
 
     public int getId() {
         return id;
+    }
+
+    public void setId(int id) {
+        this.id = id;
     }
 
     public Component getName() {
@@ -33,7 +37,7 @@ public class Character {
         return abilities;
     }
 
-    public void setAbility(List<Abilities> abilities) {
-        this.abilities = abilities;
+    public void setAbilities(Abilities... abilities) {
+        this.abilities = List.of(abilities);
     }
 }

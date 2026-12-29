@@ -1,26 +1,27 @@
 package de.ixn075.smash.map;
 
-import de.ixn075.smash.SmashPlugin;
 import de.ixn075.smash.api.map.Map;
 import org.bukkit.Location;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.FileConfiguration;
-import org.jetbrains.annotations.Contract;
-import org.jspecify.annotations.Nullable;
 
 import java.util.LinkedList;
 import java.util.List;
 
-public abstract class MapLoader {
+public class MapLoader {
 
-    private static final FileConfiguration config = SmashPlugin.getPlugin().getFileConfiguration();
-    private static final List<Map> cachedMaps = new LinkedList<>();
+    private final FileConfiguration config;
+    private final List<Map> cachedMaps = new LinkedList<>();
 
-    public static boolean containsMap(String name) {
+    public MapLoader(FileConfiguration config) {
+        this.config = config;
+    }
+
+    public boolean containsMap(String name) {
         return config.contains("maps." + name);
     }
 
-    public static @Nullable Map getMapOfName(String name) {
+    public Map getMap(String name) {
         for (Map map : cachedMaps) {
             if (map.getName().equalsIgnoreCase(name)) {
                 return map;
@@ -29,17 +30,15 @@ public abstract class MapLoader {
         return null;
     }
 
-    public static void loadMaps() {
+    public void loadMaps() {
         ConfigurationSection section = config.getConfigurationSection("maps");
         if (section == null) return;
         section.getKeys(false).forEach((mapName) -> {
             Map map = loadMap(section.getString(mapName));
-            cachedMaps.add(map);
         });
     }
 
-    @Contract("_ -> new")
-    public static @Nullable Map loadMap(String mapName) {
+    public Map loadMap(String mapName) {
         ConfigurationSection configMapsSection = config.getConfigurationSection("maps"); // Maps section in config
         if (configMapsSection == null) return null;
 
@@ -57,7 +56,9 @@ public abstract class MapLoader {
             throw new RuntimeException("Locations for map '" + mapName + "' are empty");
         }
 
-        return new Map(mapName);
+        Map map = new Map(mapName);
+        cachedMaps.add(map);
+        return map;
     }
 
     /**
@@ -66,14 +67,8 @@ public abstract class MapLoader {
      *
      * @return the loaded maps from the HashMap
      */
-    public static List<Map> getCachedMaps() {
+    public List<Map> getCachedMaps() {
         return cachedMaps;
-    }
-
-    public static void clear() {
-        for (Map map : cachedMaps) {
-            cachedMaps.remove(map);
-        }
     }
 
     public boolean checkValidation(String mapName) {

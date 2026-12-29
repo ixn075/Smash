@@ -6,10 +6,7 @@ import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.Inventory;
 import org.bukkit.inventory.ItemStack;
-import org.jetbrains.annotations.NotNull;
 import org.jspecify.annotations.NonNull;
-
-import java.util.function.Consumer;
 
 public class SmashInventory {
 
@@ -66,47 +63,5 @@ public class SmashInventory {
 
     public void open() {
         holder.openInventory(inventory);
-    }
-
-    public void then(@NotNull Consumer<Inventory> consumer) {
-        consumer.accept(inventory);
-    }
-
-    public SmashInventory edit(@NotNull Consumer<Editor> consumer) {
-        Editor editor = new Editor(this);
-        consumer.accept(editor);
-        return this;
-    }
-
-    /**
-     * A record class for an inventory edit instance.
-     *
-     * @param smashInventory The instance of the inventory smashInventory
-     */
-    public record Editor(SmashInventory smashInventory) {
-
-        public void add(ItemStack... itemStack) {
-            smashInventory.then(inventory -> inventory.addItem(itemStack));
-        }
-
-        public void set(int index, ItemStack itemStack) {
-            smashInventory.then(inventory -> inventory.setItem(index, itemStack));
-        }
-
-        public void clear() {
-            smashInventory.then(Inventory::clear);
-        }
-
-        public void remove(Material material) {
-            smashInventory.then(inventory -> inventory.remove(material));
-        }
-
-        public void remove(ItemStack itemStack) {
-            smashInventory.then(inventory -> inventory.remove(itemStack));
-        }
-
-        public void remove(int index) {
-            smashInventory.then(inventory -> inventory.setItem(index, new ItemStack(Material.AIR)));
-        }
     }
 }

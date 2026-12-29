@@ -43,7 +43,7 @@ public class PlayerJoinListener implements Listener {
             return;
         }
 
-        player.setGameMode(GameMode.SURVIVAL);
+        player.setGameMode(GameMode.ADVENTURE);
         player.setAllowFlight(false);
         player.setFlying(false);
 

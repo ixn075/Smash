@@ -1,26 +1,25 @@
 package de.ixn075.smash.events;
 
-import de.ixn075.smash.character.Character;
+import de.ixn075.smash.character.SmashCharacter;
 import org.bukkit.entity.Player;
 import org.bukkit.event.Cancellable;
 import org.bukkit.event.Event;
 import org.bukkit.event.HandlerList;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 public class CharacterChangeEvent extends Event implements Cancellable {
 
     private static final HandlerList handlers = new HandlerList();
     private final Player player;
-    private final Character characterBefore;
-    private final Character characterAfter;
+    private final SmashCharacter smashCharacterBefore;
+    private final SmashCharacter smashCharacterAfter;
 
     protected boolean cancelled = false;
 
-    public CharacterChangeEvent(Player player, Character characterBefore, Character characterAfter) {
+    public CharacterChangeEvent(Player player, SmashCharacter smashCharacterBefore, SmashCharacter smashCharacterAfter) {
         this.player = player;
-        this.characterBefore = characterBefore;
-        this.characterAfter = characterAfter;
+        this.smashCharacterBefore = smashCharacterBefore;
+        this.smashCharacterAfter = smashCharacterAfter;
     }
 
     public static HandlerList getHandlerList() {
@@ -31,12 +30,12 @@ public class CharacterChangeEvent extends Event implements Cancellable {
         return player;
     }
 
-    public @Nullable Character getCharacterBefore() {
-        return characterBefore;
+    public SmashCharacter getCharacterBefore() {
+        return smashCharacterBefore;
     }
 
-    public @Nullable Character getCharacterAfter() {
-        return characterAfter;
+    public SmashCharacter getCharacterAfter() {
+        return smashCharacterAfter;
     }
 
     @Override

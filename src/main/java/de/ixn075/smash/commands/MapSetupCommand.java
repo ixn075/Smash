@@ -5,10 +5,7 @@ import de.ixn075.smash.api.gamestate.GameState;
 import de.ixn075.smash.api.map.Map;
 import de.ixn075.smash.api.map.MapSetup;
 import de.ixn075.smash.config.MiniMsg;
-import de.ixn075.smash.map.MapLoader;
 import de.ixn075.smash.strings.Strings;
-import net.kyori.adventure.text.format.NamedTextColor;
-import org.apache.commons.lang3.math.NumberUtils;
 import org.bukkit.command.Command;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -48,18 +45,15 @@ public class MapSetupCommand extends Command {
         setPermission("smash.mapsetup");
         if (!(sender instanceof Player player)) {
             sender.sendMessage(Strings.ONLY_PLAYERS);
-            return false;
-        }
-        if (!testPermission(sender)) {
-            return false;
+            return true;
         }
         if (!(testPermission(player))) {
             player.sendMessage(Strings.PERMISSION_REQUIRED);
-            return false;
+            return true;
         }
         if (SmashPlugin.getPlugin().getGameStateManager().getCurrentState() != GameState.LOBBY_PHASE) {
             player.sendMessage(Strings.SETUP_MAP_NOT_AVAILABLE);
-            return false;
+            return true;
         }
         if (args.length == 1) {
             switch (args[0].toLowerCase()) {
@@ -68,135 +62,86 @@ public class MapSetupCommand extends Command {
                             MiniMsg.plainString("This sub command is used to start the setup of a map.", GRAY))
                     );
                     player.sendMessage(Strings.PREFIX.append(
-                            MiniMsg.plainString("- begin <map-name> <spawn locations>", GREEN))
+                            MiniMsg.plainString("- begin <map-name>", GREEN))
                     );
-                    return false;
+                    return true;
                 }
                 case "cancel" -> {
-                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player.getUniqueId());
+                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player);
                     if (mapSetup == null) {
-                        player.sendMessage(Strings.NO_SETUP_STARTED);
-                        return false;
+                        player.sendActionBar(Strings.NO_SETUP_STARTED);
+                        return true;
                     }
                     player.sendActionBar(Strings.PREFIX.append(
                             MiniMsg.plainString("Deleting setup '" + mapSetup.getMapName() + "'...", YELLOW))
                     );
-                    mapSetup.abort();
+                    mapSetup.remove();
                     player.sendActionBar(Strings.PREFIX.append(
                             MiniMsg.plainString("You cancelled the setup.", RED))
                     );
                     return true;
                 }
                 case "complete" -> {
-                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player.getUniqueId());
+                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player);
                     if (mapSetup == null) {
-                        player.sendMessage(Strings.NO_SETUP_STARTED);
-                        return false;
+                        player.sendActionBar(Strings.NO_SETUP_STARTED);
+                        return true;
                     }
 
                     player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Checking conditions...", YELLOW)));
                     if (mapSetup.getLocations().size() < 2) {
                         player.sendMessage(Strings.PREFIX.append(
                                 MiniMsg.plainString("Not enough spawn positions set!", RED)));
-                        return false;
+                        return true;
                     }
 
                     final Map map = mapSetup.finish();
                     if (map == null) {
-                        player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Error while caching map, cancelling.", RED)));
-                        return false;
+                        player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Error while caching map, cancelling.", RED)));
+                        return true;
                     }
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Trying to write map...", YELLOW)));
+                    player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Trying to save map...", YELLOW)));
                     try {
-                        if (map.write()) {
-                            player.sendActionBar(Strings.PREFIX.append(
-                                    MiniMsg.plainString("Writing '" + map.getName() + "' finished.", GREEN))
-                            );
-                            testPermission(player);
-                            return true;
-                        } else {
-                            player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Map '" + map.getName() + "' not written because of an error.", RED)));
-                            player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Take a look inside the console to find out, what's wrong.", RED)));
-                            return false;
-                        }
+                        map.save();
+                        return true;
                     } catch (IOException e) {
                         throw new RuntimeException(e);
                     }
                 }
                 case "set" -> {
-                    player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Not implemented yet.", NamedTextColor.RED)));
-                    return false;
+                    final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player);
+                    if (mapSetup == null) {
+                        player.sendActionBar(Strings.NO_SETUP_STARTED);
+                        return true;
+                    }
+                    mapSetup.addLocation();
+                    player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Spawn location set.", GREEN)));
+                    return true;
                 }
-                default -> player.sendMessage(Strings.UNKNOWN_COMMAND.replaceText(
+                default -> player.sendActionBar(Strings.UNKNOWN_COMMAND.replaceText(
                         builder -> builder.matchLiteral("$command").replacement(args[0])));
             }
         } else if (args.length == 2) {
-            if (args[0].equalsIgnoreCase("set")) {
-                // mapsetup set[0] [1 (map name)] [2 (amount of spawn locations)]
-                final MapSetup mapSetup = SmashPlugin.getPlugin().getSetups().get(player.getUniqueId());
-                if (mapSetup == null) {
-                    player.sendMessage(Strings.NO_SETUP_STARTED);
-                    return false;
-                }
-                if (!NumberUtils.isParsable(args[1])) {
-                    sender.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("'" + args[1] + "' is not a valid index number.", RED)));
-                    return false;
-                }
-                mapSetup.addLocation();
-                player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Spawn location set.", GREEN)));
-            } else {
-                player.sendMessage(Strings.UNKNOWN_COMMAND.replaceText(builder -> builder.matchLiteral("$command").replacement(args[0])));
-                return false;
-            }
-        } else if (args.length == 3) {
             if (args[0].equalsIgnoreCase("begin")) {
-
-                // mapsetup begin[0] name[1] spawnlocations[2]
+                // mapsetup begin[0] name[1]
                 final String mapName = args[1];
-                if (MapLoader.containsMap(mapName)) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Map '" + mapName + "' already exists.", RED)));
-                    return false;
-                }
+                final MapSetup mapSetup = new MapSetup(player, mapName);
 
-                if (SmashPlugin.getPlugin().getSetups().get(player.getUniqueId()) != null) {
-                    player.sendMessage(Strings.SETUP_ALREADY_RUNNING.replaceText(
-                            builder -> builder.matchLiteral("$name").replacement(mapName)));
-                    return false;
-                }
-
-                if (!NumberUtils.isParsable(args[2])) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Index size '" + args[2] + "' is not a valid number.", RED)));
-                    return false;
-                }
-
-                int indexSize = NumberUtils.toInt(args[2]);
-                if (indexSize >= 33) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Index size '" + args[2] + "' cannot exceed 32.", RED)));
-                    return false;
-                }
-
-                if (indexSize <= 0) {
-                    player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Index size '" + args[2] + "' cannot be lower than 1.", RED)));
-                    return false;
-                }
-
-                final MapSetup mapSetup = new MapSetup(player.getUniqueId(), mapName);
-                player.sendMessage(Strings.SETUP_STARTED_SUCCESS.replaceText(
-                        builder -> builder.matchLiteral("$name").replacement(mapSetup.getMapName())));
-                return true;
+                player.sendActionBar(Strings.SETUP_STARTED_SUCCESS.replaceText(
+                        builder -> builder.matchLiteral("$name").replacement(mapName)));
             } else {
-                player.sendMessage(Strings.UNKNOWN_COMMAND.replaceText(
+                player.sendActionBar(Strings.UNKNOWN_COMMAND.replaceText(
                         builder -> builder.matchLiteral("$command").replacement(args[0])));
-                return false;
             }
+            return true;
         } else {
             player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("Use following arguments:", GRAY)));
             player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString(" ")));
-            player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("begin <map-name> <size of spawn locations>", GREEN)));
+            player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("begin <map-name>", GREEN)));
             player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("cancel", GREEN)));
             player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("complete", GREEN)));
-            player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("set <index (beginning with 0)>", GREEN)));
-            return false;
+            player.sendMessage(Strings.PREFIX.append(MiniMsg.plainString("set", GREEN)));
+            return true;
         }
         return false;
     }

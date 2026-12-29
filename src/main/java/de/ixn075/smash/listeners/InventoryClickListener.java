@@ -21,7 +21,7 @@ public class InventoryClickListener implements Listener {
     @EventHandler
     void on(@NotNull InventoryClickEvent e) {
         Player p = (Player) e.getWhoClicked();
-        InventoryView v = e.getView();
+        InventoryView view = e.getView();
 
         if (!e.isLeftClick()) {
             e.setCancelled(true);
@@ -42,7 +42,7 @@ public class InventoryClickListener implements Listener {
 
         Component itemName = meta.itemName();
 
-        if (v.title().equals(Strings.CHARACTER_SELECTION)) {
+        if (view.title().contains(Strings.CHARACTER_SELECTION)) {
             Component m = MiniMsg.plainString("Selected $name.", NamedTextColor.GREEN);
             CharacterPlayerManager pm = SmashPlugin.getPlugin().getPlayerManager();
             CharacterManager cm = SmashPlugin.getPlugin().getCharacterManager();
@@ -53,7 +53,7 @@ public class InventoryClickListener implements Listener {
             } else if (itemName.equals(cm.FLASH.getName())) {
                 pm.setCharacter(p, cm.FLASH);
             }
-        } else if (v.title().equals(Strings.MAPS_SELECTION)) {
+        } else if (view.title().contains(Strings.MAPS_SELECTION)) {
             // Implement logic
             e.setCancelled(true);
             return;

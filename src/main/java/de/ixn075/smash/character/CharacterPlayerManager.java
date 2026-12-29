@@ -9,22 +9,22 @@ import java.util.Map;
 
 public class CharacterPlayerManager {
 
-    private final Map<Player, Character> characters;
+    private final Map<Player, SmashCharacter> characters;
 
     public CharacterPlayerManager() {
         this.characters = new HashMap<>();
     }
 
-    public Character getCharacter(Player player) {
+    public SmashCharacter getCharacter(Player player) {
         return characters.get(player);
     }
 
-    public void setCharacter(Player player, Character character) {
-        Bukkit.getPluginManager().callEvent(new CharacterChangeEvent(player, characters.get(player), character));
-        characters.replace(player, character);
+    public void setCharacter(Player player, SmashCharacter smashCharacter) {
+        Bukkit.getPluginManager().callEvent(new CharacterChangeEvent(player, characters.get(player), smashCharacter));
+        characters.replace(player, smashCharacter);
     }
 
-    public Map<Player, Character> getCharacters() {
+    public Map<Player, SmashCharacter> getCharacters() {
         return characters;
     }
 

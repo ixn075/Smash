@@ -19,24 +19,29 @@ import org.bukkit.GameRules;
 import org.bukkit.World;
 import org.bukkit.command.Command;
 import org.bukkit.configuration.file.YamlConfiguration;
+import org.bukkit.entity.Player;
 import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 
 public class SmashPlugin extends JavaPlugin {
 
     private static SmashPlugin plugin;
     private GameStateManager gameStateManager;
     private CharacterPlayerManager characterPlayerManager;
-    private HashMap<UUID, MapSetup> setups;
+    private Map<Player, MapSetup> setups;
     private CharacterManager characterManager;
     private VoteManager voteManager;
     private GameTimer gameTimer;
     private List<Listener> listeners;
     private File configFile;
+    private MapLoader mapLoader;
     private YamlConfiguration fileConfiguration;
 
     public static SmashPlugin getPlugin() {
@@ -75,6 +80,9 @@ public class SmashPlugin extends JavaPlugin {
         }
 
         fileConfiguration = YamlConfiguration.loadConfiguration(configFile);
+
+        mapLoader = new MapLoader(fileConfiguration);
+        mapLoader.loadMaps();
 
         try {
             saveDefaultValues();
@@ -152,8 +160,6 @@ public class SmashPlugin extends JavaPlugin {
         characterManager.init();
 
         gameTimer = new GameTimer();
-
-        MapLoader.loadMaps();
     }
 
     public void saveDefaultValues() throws IOException {
@@ -183,25 +189,16 @@ public class SmashPlugin extends JavaPlugin {
 
     @Override
     public void onDisable() {
-        this.getLogger().info("Initializing clean shutdown...");
         // Plugin disable
         if (this.setups == null) {
             return;
         }
-        if (this.setups.isEmpty()) {
-            return;
-        }
-
-        int count = setups.size();
-        this.getLogger().info("Stopping all " + count + " running game setups.");
         this.setups.clear();
 
         if (this.listeners == null) {
             return;
         }
-        this.getLogger().info("Cleanup all remaining listeners.");
         this.listeners.clear();
-
         this.getLogger().info("Shutdown complete!");
     }
 
@@ -213,7 +210,7 @@ public class SmashPlugin extends JavaPlugin {
         return characterPlayerManager;
     }
 
-    public HashMap<UUID, MapSetup> getSetups() {
+    public Map<Player, MapSetup> getSetups() {
         return setups;
     }
 
@@ -235,5 +232,9 @@ public class SmashPlugin extends JavaPlugin {
 
     public YamlConfiguration getFileConfiguration() {
         return fileConfiguration;
+    }
+
+    public MapLoader getMapLoader() {
+        return mapLoader;
     }
 }

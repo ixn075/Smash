@@ -20,6 +20,7 @@ import static net.kyori.adventure.text.format.NamedTextColor.*;
 public class VoteCommand extends Command {
 
     private final VoteManager vm = SmashPlugin.getPlugin().getVoteManager();
+    private final MapLoader mapLoader = SmashPlugin.getPlugin().getMapLoader();
 
     public VoteCommand(String name, String description, String usage) {
         super(name, description, usage, List.of());
@@ -29,7 +30,7 @@ public class VoteCommand extends Command {
         if (args.length == 1) {
             // Old line as the loaded maps list was a hashmap
             //return MapLoader.getLoadedMaps().keySet().stream().filter(s -> s.startsWith(args[0])).toList();
-            return MapLoader.getCachedMaps().stream().map(Map::getName).collect(Collectors.toList());
+            return mapLoader.getCachedMaps().stream().map(Map::getName).collect(Collectors.toList());
         }
         return List.of();
     }
@@ -46,13 +47,14 @@ public class VoteCommand extends Command {
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, String @NotNull [] args) {
         if (!(sender instanceof Player player)) {
             sender.sendMessage(Strings.ONLY_PLAYERS);
-            return false;
+            return true;
         }
         if (args.length == 1) {
-            Map map = MapLoader.getMapOfName(args[0]);
+
+            Map map = mapLoader.getMap(args[0]);
             if (map == null) {
-                player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Map '" + args[0] + "' doesn't exist.", RED)));
-                return false;
+                player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Map doesn't exist.", RED)));
+                return true;
             }
 
             Vote vote = vm.vote(player.getUniqueId(), map);

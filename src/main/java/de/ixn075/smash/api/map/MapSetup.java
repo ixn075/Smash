@@ -2,10 +2,10 @@ package de.ixn075.smash.api.map;
 
 import de.ixn075.smash.SmashPlugin;
 import org.bukkit.Location;
+import org.bukkit.entity.Player;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.UUID;
 
 /**
  * This class is used to create a setup session with the given player online on the server.
@@ -15,18 +15,18 @@ import java.util.UUID;
  */
 public class MapSetup {
 
-    private final UUID player;
+    private final Player player;
     private final String mapName;
     private final List<Location> locations;
 
-    public MapSetup(UUID player, String mapName) {
+    public MapSetup(Player player, String mapName) {
         this.player = player;
         this.mapName = mapName;
         this.locations = new ArrayList<>();
-        SmashPlugin.getPlugin().getSetups().put(this.player, this);
+        SmashPlugin.getPlugin().getSetups().put(player, this);
     }
 
-    public void abort() {
+    public void remove() {
         SmashPlugin.getPlugin().getSetups().remove(player);
     }
 
@@ -34,11 +34,11 @@ public class MapSetup {
         if (locations.isEmpty()) {
             return null;
         }
-        abort();
+        remove();
         return new Map(mapName);
     }
 
-    public UUID getPlayer() {
+    public Player getPlayer() {
         return player;
     }
 

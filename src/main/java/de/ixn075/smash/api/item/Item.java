@@ -20,10 +20,6 @@ public class Item {
     private final ItemStack itemStack;
     private final ItemMeta itemMeta;
 
-    private Item() {
-        throw new UnsupportedOperationException();
-    }
-
     /**
      * Creates a new Item with the given {@link Material}, amount and display name.
      *

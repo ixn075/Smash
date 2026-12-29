@@ -29,23 +29,24 @@ public class StartCommand extends Command {
     public boolean execute(@NotNull CommandSender sender, @NotNull String commandLabel, @NotNull String @NotNull [] args) {
         if (!(sender instanceof Player player)) {
             sender.sendMessage(Strings.ONLY_PLAYERS);
-            return false;
+            return true;
         }
-        if (!player.hasPermission("smash.start")) {
+        setPermission("smash.start");
+        if (!(testPermission(player))) {
             player.sendMessage(Strings.PERMISSION_REQUIRED);
-            return false;
+            return true;
         }
 
         if (args.length != 0) {
-            return false;
+            return true;
         }
 
         if (SmashPlugin.getPlugin().getGameTimer().isRunning()) {
-
+            player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("The game is already running.", NamedTextColor.YELLOW)));
         }
 
         player.sendActionBar(Strings.PREFIX.append(MiniMsg.plainString("Not implemented yet.", NamedTextColor.RED)));
-        // TODO: Implement start game mechanic logic
+        // TODO: Implement game mechanic / logic
 
         return false;
     }

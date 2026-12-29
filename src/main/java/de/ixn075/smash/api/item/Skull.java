@@ -7,7 +7,6 @@ import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.SkullMeta;
 import org.jetbrains.annotations.NotNull;
-import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -72,7 +71,7 @@ public class Skull {
      *
      * @return The final ItemStack result.
      */
-    public @Nullable ItemStack build() {
+    public ItemStack build() {
         if (itemStack != null && skullMeta != null) {
             itemStack.setItemMeta(skullMeta);
             return itemStack;
