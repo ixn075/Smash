@@ -16,7 +16,6 @@ public abstract class MiniMsg {
 
     public static @NonNull Component string(String path) {
         String string = CONFIG.getString(path);
-        assert string != null;
         return plainString(string);
     }
 
@@ -30,9 +29,5 @@ public abstract class MiniMsg {
 
     public static <R extends String> @NonNull Component plainString(R string, NamedTextColor color) {
         return plainString(string).color(color);
-    }
-
-    public static List<?> list(String path) {
-        return CONFIG.getList(path);
     }
 }

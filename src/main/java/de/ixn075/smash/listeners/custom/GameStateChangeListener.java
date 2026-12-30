@@ -36,12 +36,6 @@ public class GameStateChangeListener implements Listener {
                     player.sendTitlePart(TitlePart.TIMES, Title.Times.times(
                             Duration.ofMillis(500), Duration.ofMillis(2000), Duration.ofMillis(500)));
 
-                    ItemStack stoneItem = new Item(Material.STONE, 3, MiniMsg.plainString("CHEST", RED)).build();
-                    ItemStack bedrockItem = new Item(Material.BEDROCK, 3, MiniMsg.plainString("BEDROCK", RED)).build();
-                    assert stoneItem != null;
-                    assert bedrockItem != null;
-                    // new ItemSpreading(player.getLocation(), 5, List.of(stoneItem, bedrockItem));
-
                     // TODO: Teleport players to random locations of voted map
                 }
             }
